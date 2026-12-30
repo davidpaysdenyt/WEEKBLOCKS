@@ -3,3 +3,38 @@
 @media print{body{background:white}.mast{height:50px;padding:0}.header-actions,.week-actions,.workspace aside,.view,.calendar-footer,.day-tabs{display:none!important}main{padding:8px}.workspace{display:block}.calendar-scroll{overflow:visible;max-height:none}.cal{min-width:0;grid-template-columns:40px repeat(7,minmax(0,1fr));--slot:18px}.event{padding:2px;font-size:10px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.event strong{font-size:9px}.event small{font-size:8px}.dashboard{grid-template-columns:repeat(5,1fr)}.stat{padding:6px}.stat strong{font-size:16px}.weekbar{margin-bottom:8px}.weekbar h2{font-size:24px}.dayhead{height:36px;position:static}.dayhead b{font-size:15px}}
 
 .event.swap-ready{outline:3px solid #318369;outline-offset:-2px;box-shadow:0 0 0 2px #31836933;filter:saturate(1.2)}.event.swap-blocked{outline:3px solid #b34e55;outline-offset:-2px}.modal-actions{flex-wrap:wrap}.modal-actions button{padding:10px 12px}.modal-actions .delete{margin-right:auto}
+
+/* Reusable template controls keep editing separate from scheduling and dragging. */
+.template-brick{display:flex;align-items:stretch;min-width:0;margin-bottom:8px;border:1px solid var(--bc);background:var(--bg);color:var(--fg);border-radius:9px;overflow:hidden}
+.template-brick .brick{flex:1;min-width:0;margin:0;border:0;border-radius:0;background:transparent;overflow:hidden}
+.template-label{min-width:0;overflow-wrap:anywhere}
+.template-edit{flex:0 0 39px;padding:0;background:transparent;color:var(--fg);border-radius:0;border-left:1px solid var(--bc);font-size:20px}
+.template-edit:hover{background:#ffffff80}
+#templateError{font-size:13px;color:#a83c49;line-height:1.4}
+#templateEditor .modal-actions{flex-wrap:wrap}
+.event.tiny{min-height:0;padding:1px 3px;gap:0;border-radius:4px}
+.event.tiny strong{font-size:10px;line-height:1;overflow:hidden}
+.event.tiny small{display:none}
+@media(max-width:700px){.template-brick{margin:0}.template-edit{flex-basis:36px}.palette .panel-top .hint{max-width:50%;text-align:right}}
+
+/* iOS/Android touch drag: visual lift, drop feedback and scrolling. */
+.brick,.event{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.touch-help{display:none}
+@media(any-pointer:coarse){.touch-help{display:inline}}
+.touch-dragging,.touch-dragging *{-webkit-user-select:none;user-select:none}
+.touch-drag-source{opacity:.42}
+.touch-drag-ghost{position:fixed;z-index:10000;pointer-events:none;transform:translate(-50%,calc(-100% - 14px));background:var(--bg);color:var(--fg);border:1px solid var(--bc);border-radius:11px;padding:10px 13px;box-shadow:0 6px 20px #27254f30;max-width:min(220px,70vw);min-width:100px}
+.touch-drag-ghost strong,.touch-drag-ghost small{display:block;overflow-wrap:anywhere}
+.touch-drag-ghost strong{font-size:14px}.touch-drag-ghost small{font-size:12px;margin-top:3px}
+.daycol.touch-slot::after{content:attr(data-drop-time);position:absolute;top:var(--drop-top);left:0;right:0;border-top:2px solid #6257b5;z-index:5;pointer-events:none;color:#51449f;font-size:12px;font-weight:700;text-align:right;padding-right:4px;background:#ffffffa8}
+.day-tabs .touch-day-target{outline:2px solid #6257b5;outline-offset:-2px;background:#efebfb;color:#51449f}
+
+.touch-handle{display:none}
+@media(any-pointer:coarse){
+ .brick .grip,.event .touch-handle{touch-action:none;-webkit-touch-callout:none}
+ .brick .grip{padding:7px 3px}
+ .event,.event.short{padding-right:29px}
+ .event .touch-handle{display:flex;position:absolute;right:0;top:0;bottom:0;width:25px;align-items:center;justify-content:center;color:var(--fg);font-size:17px;opacity:.7;background:var(--bg);border-left:1px solid var(--bc);cursor:grab}
+ .event.tiny .touch-handle{font-size:12px;width:21px}
+ .event.tiny{padding-right:24px}
+}

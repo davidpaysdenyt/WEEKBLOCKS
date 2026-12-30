@@ -1,6 +1,6 @@
 'use strict';
 // Bump VERSION whenever the application shell changes. No personal records are cached here.
-const VERSION='weekblocks-pwa-2026-12-30-1';
+const VERSION='weekblocks-pwa-2026-12-30-4';
 const BASE=new URL(self.registration.scope);
 const PREFIX='weekblocks-shell-'+encodeURIComponent(BASE.pathname)+'-';
 const CACHE=PREFIX+VERSION;
