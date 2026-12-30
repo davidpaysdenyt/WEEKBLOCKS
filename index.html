@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#27254f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Weekblocks"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Weekblocks — Your weekly rhythm</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fitness.css">
+<link rel="stylesheet" href="workout.css">
+<link rel="stylesheet" href="expenses.css">
+<link rel="stylesheet" href="reminders.css">
+<link rel="stylesheet" href="nutrition-tools.css">
+<link rel="stylesheet" href="body-scan.css">
+<link rel="stylesheet" href="pwa.css">
+</head>
+<body>
+<header class="mast"><div class="mark"><span class="logo"><i></i><i></i><i></i><i></i></span><div><h1>weekblocks<span>.</span></h1><p>Make room for everything that matters.</p></div></div><div class="header-actions"><span id="saveStatus" aria-live="polite">Saved on this device</span><button class="outline app-settings-button" id="appSettingsBtn" type="button" aria-label="App, offline and backup settings"><span id="appOfflineDot" class="app-offline-dot"></span>App &amp; backup</button><button class="outline" id="exportBtn">Export</button><button class="outline" id="importBtn">Import</button><input id="fileInput" type="file" accept=".json,application/json" hidden></div></header>
+<nav class="section-nav" aria-label="Weekblocks sections"><div class="section-nav-inner"><button id="plannerTab" class="section-tab active" aria-pressed="true" type="button">▦ &nbsp; Planner</button><button id="fitnessTab" class="section-tab" aria-pressed="false" type="button">◉ &nbsp; Fitness</button><button id="workoutTab" class="section-tab" aria-pressed="false" type="button">▥ &nbsp; Workout</button><button id="expensesTab" class="section-tab" aria-pressed="false" type="button">€ &nbsp; Expenses</button><button id="remindersTab" class="section-tab" aria-pressed="false" type="button">✓ &nbsp; Reminders</button></div></nav>
+<main id="plannerView">
+<section class="weekbar"><div><div class="eyebrow">YOUR WEEK</div><h2 id="weekTitle"></h2><p id="weekSubtitle"></p></div><div class="week-actions"><div class="navigation"><button id="prev" aria-label="Previous week">‹</button><button id="today">This week</button><button id="next" aria-label="Next week">›</button></div><button class="outline" id="undo" disabled>Undo</button><button class="primary" id="newBlock">+ Add block</button></div></section>
+<section class="dashboard" id="stats" aria-label="Weekly balance"></section>
+<div class="workspace"><aside>
+<section class="panel palette"><div class="panel-top"><h3>Build your week</h3><span class="hint">Drag or tap a block</span></div><div id="palette"></div><button class="outline full" id="custom">+ Custom block</button></section>
+<section class="panel tools"><h3>Weekly reset</h3><button id="template" class="tool">Load example week <span>↗</span></button><button id="copyWeek" class="tool">Copy previous week <span>↗</span></button><button id="clear" class="tool danger">Clear this week <span>×</span></button><p>Plan around real commitments first. Leave gaps for travel, meals and doing nothing.</p></section>
+</aside>
+<section class="calendar-panel"><div class="calendar-toolbar"><div><strong>Weekly calendar</strong><button id="timezoneBtn" class="outline timezone-button" type="button" aria-label="Change calendar timezone">Europe/Rome</button></div><div class="view"><button id="weekView" class="on">Week</button><button id="dayView">Day</button></div></div><div id="dayTabs" class="day-tabs" hidden></div><div class="calendar-scroll"><div id="calendar"></div></div><div class="calendar-footer">Drag a block onto another to swap their positions. Tap any block to edit or choose Swap; tap empty space to add one.</div></section></div>
+</main>
+<main id="fitnessView" hidden>
+<section class="weekbar fitness-heading">
+  <div><h2>Fitness</h2><p>Daily nutrition and macro tracking.</p></div>
+  <div class="week-actions"><button class="outline" id="fitnessGoalsBtn">Edit goals</button><button class="outline" id="savedFoodsBtn">Saved foods &amp; meals</button><button class="primary" id="foodBtn">+ Log food</button></div>
+</section>
+<div class="fitness-date-bar">
+  <div class="navigation"><button id="fitnessPrev" aria-label="Previous day">‹</button><button id="fitnessToday">Today</button><button id="fitnessNext" aria-label="Next day">›</button></div>
+  <strong id="fitnessDayTitle" aria-live="polite"></strong>
+  <input id="fitnessDate" type="date" aria-label="Choose a date">
+</div>
+<section class="fitness-grid">
+  <article class="panel fitness-energy">
+    <div class="fitness-cardhead"><div><h3>Daily energy</h3><p class="hint">Calories logged</p></div><div class="fitness-tag">kcal</div></div>
+    <div class="fitness-ring large-ring" id="energyRing" role="img"></div>
+    <div class="fitness-energy-detail"><div><span>Logged</span><strong id="energyLogged">0</strong></div><div><span>Goal</span><strong id="energyGoal">—</strong></div><div><span id="energyDifferenceLabel">Remaining</span><strong id="energyRemaining">—</strong></div></div>
+    <p class="fitness-quiet" id="energyNote">Set your own daily goal to see progress.</p>
+  </article>
+  <article class="panel fitness-macros">
+    <div class="fitness-cardhead"><div><h3>Macros</h3><p class="hint">Grams logged against your daily goals</p></div></div>
+    <div id="macroCards" class="macro-grid"></div>
+    <div class="macro-composition" id="macroComposition" aria-label="Energy from macros"></div>
+    <div class="macro-legend" id="macroLegend"></div>
+    <p class="fitness-quiet">Macro energy uses approximate values of 4 kcal/g for protein and carbohydrates, and 9 kcal/g for fat.</p>
+  </article>
+</section>
+<section class="panel body-panel"><div class="fitness-cardhead"><div><h3>Body composition</h3><p class="hint" id="bodyScanDate">No scan recorded</p></div><div class="body-actions"><button class="outline" type="button" id="bodyEdit">Edit measurements</button><button class="primary" type="button" id="bodyUpload">Upload scan PDF</button><input id="bodyPdfFile" type="file" accept=".pdf,application/pdf" hidden></div></div><div id="bodyMetrics" class="body-metrics"></div><p id="bodySource" class="hint"></p><div class="body-backup"><button class="outline" type="button" id="bodyExport">Export scan data</button><button class="outline" type="button" id="bodyImport">Import scan data</button><input id="bodyJsonFile" type="file" accept=".json,application/json" hidden></div></section>
+<section class="panel fitness-log">
+  <div class="fitness-cardhead"><div><h3>Food log</h3><p class="hint">Add foods or meals using nutrition-label values.</p></div><button class="primary" id="foodBtn2">+ Add entry</button></div>
+  <div id="foodEntries"></div>
+</section>
+<section class="fitness-backup"><span>Nutrition data is saved only in this browser.</span><div><button class="outline" id="fitnessExport">Export nutrition data</button><button class="outline" id="fitnessImport">Import</button><input id="fitnessFile" type="file" accept=".json,application/json" hidden></div></section>
+</main>
+<main id="workoutView" hidden>
+<section class="weekbar workout-heading"><div><h2>Workout</h2><p>Four reusable routines. Your latest weights, sets, reps and notes stay with each exercise.</p></div></section>
+<div id="routineTabs" class="routine-tabs" role="group" aria-label="Select workout routine"></div>
+<section class="panel workout-panel">
+  <div class="workout-panel-head">
+    <div><label class="workout-title-label" for="routineName">Routine name</label><input id="routineName" class="routine-name" type="text" maxlength="60" aria-label="Routine name"></div>
+    <div class="workout-count" id="routineCount"></div>
+  </div>
+  <form id="exerciseForm" class="exercise-form" autocomplete="off">
+    <label class="exercise-search-label" for="exerciseSearch">Add an exercise</label>
+    <div class="exercise-form-row">
+      <div class="exercise-search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="exerciseSearch" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="exerciseSuggestions" type="text" placeholder="Search bench press, squat, pulldown…" maxlength="100">
+        <div id="exerciseSuggestions" class="exercise-suggestions" role="listbox" aria-label="Exercise suggestions" hidden></div>
+      </div>
+      <button type="submit" class="primary" id="addExercise">+ Add</button>
+    </div>
+    <p class="hint" id="exercisePool"></p>
+  </form>
+  <div id="exerciseList" class="exercise-list"></div>
+</section>
+<div class="workout-backup"><span id="workoutSave" aria-live="polite">Routines saved on this device</span><div><button class="outline" id="workoutExport">Export routines</button><button class="outline" id="workoutImport">Import</button><input id="workoutFile" type="file" accept=".json,application/json" hidden></div></div>
+</main>
+
+<main id="expensesView" hidden>
+<section class="weekbar money-heading"><div><h2>Expenses</h2><p>Keep track of what comes in and what goes out.</p></div></section>
+<div class="money-monthbar">
+  <div class="navigation"><button id="moneyPrev" aria-label="Previous month">‹</button><button id="moneyToday">This month</button><button id="moneyNext" aria-label="Next month">›</button></div>
+  <strong id="moneyMonthTitle" aria-live="polite"></strong>
+  <input id="moneyMonth" type="month" aria-label="Choose month">
+</div>
+<section class="money-summary" aria-label="Monthly finances">
+  <article class="money-balance"><span>Net balance</span><strong id="moneyBalance">€0.00</strong><small>Income minus all expenses</small></article>
+  <article class="money-stat"><span>Total expenses</span><strong id="moneyTotalExpenses" class="money-out">€0.00</strong><small id="moneyExpenseBreakdown">Fixed + other spending</small></article>
+  <article class="money-stat"><span>Total income</span><strong id="moneyTotalIncome" class="money-in">€0.00</strong><small>Money earned this month</small></article>
+</section>
+<section class="panel money-fixed">
+  <div class="money-cardhead"><div><h3>Fixed expenses</h3><p class="hint">Rent, bills, subscriptions and other regular costs.</p></div><div class="money-fixed-total"><span>Monthly total</span><strong id="moneyFixedTotal">€0.00</strong></div></div>
+  <div id="moneyFixedList" class="money-list"></div>
+  <div class="money-fixed-actions"><button class="outline" id="moneyCopyFixed">Copy previous month</button><button class="primary" id="moneyAddFixed">+ Add fixed cost</button></div>
+</section>
+<div class="money-grid">
+  <section class="panel money-ledger"><div class="money-cardhead"><div><h3>Spending</h3><p class="hint">Everyday or one-off expenses</p></div><button class="primary" id="moneyAddExpense">+ Add expense</button></div><div class="money-ledger-total"><span>Other spending</span><strong id="moneyVariableTotal" class="money-out">€0.00</strong></div><div id="moneyExpenseList" class="money-list"></div></section>
+  <section class="panel money-ledger"><div class="money-cardhead"><div><h3>Income</h3><p class="hint">Payments and other earnings</p></div><button class="primary" id="moneyAddIncome">+ Add income</button></div><div class="money-ledger-total"><span>Total earned</span><strong id="moneyIncomeTotal" class="money-in">€0.00</strong></div><div id="moneyIncomeList" class="money-list"></div></section>
+</div>
+<section class="money-backup"><span id="moneySave" aria-live="polite">Financial records are saved on this device only.</span><div><button class="outline" id="moneyExport">Export expenses data</button><button class="outline" id="moneyImport">Import</button><input id="moneyFile" type="file" accept=".json,application/json" hidden></div></section>
+</main>
+<main id="remindersView" hidden>
+<section class="weekbar reminder-heading"><div><h2>Reminders</h2><p>A place for all the little things you need to do.</p></div><div class="reminder-overview" id="reminderOverview" aria-live="polite"></div></section>
+<div class="reminder-grid">
+<section class="panel reminder-panel" data-reminder-kind="daily">
+  <div class="reminder-cardhead"><div><h3>Daily tasks</h3><p class="hint">Things to get done today.</p></div><span class="reminder-count" id="dailyReminderCount" aria-live="polite"></span></div>
+  <form class="reminder-form" id="dailyReminderForm" autocomplete="off"><input id="dailyReminderInput" type="text" required maxlength="200" placeholder="Add a task…" aria-label="New daily tasks"><button type="submit" class="primary">+ Add</button></form>
+  <div class="reminder-list" id="dailyReminderList"></div>
+  <div class="reminder-footer"><button class="outline" type="button" id="dailyReminderClear" hidden>Clear completed</button><button class="outline reminder-undo" type="button" id="dailyReminderUndo" hidden>Undo clear</button></div>
+</section>
+<section class="panel reminder-panel" data-reminder-kind="monthly">
+  <div class="reminder-cardhead"><div><h3>Monthly tasks</h3><p class="hint">Things to do this month.</p></div><span class="reminder-count" id="monthlyReminderCount" aria-live="polite"></span></div>
+  <form class="reminder-form" id="monthlyReminderForm" autocomplete="off"><input id="monthlyReminderInput" type="text" required maxlength="200" placeholder="Add a monthly task…" aria-label="New monthly tasks"><button type="submit" class="primary">+ Add</button></form>
+  <div class="reminder-list" id="monthlyReminderList"></div>
+  <div class="reminder-footer"><button class="outline" type="button" id="monthlyReminderClear" hidden>Clear completed</button><button class="outline reminder-undo" type="button" id="monthlyReminderUndo" hidden>Undo clear</button></div>
+</section>
+<section class="panel reminder-panel" data-reminder-kind="general">
+  <div class="reminder-cardhead"><div><h3>General reminders</h3><p class="hint">Ideas and things to remember.</p></div><span class="reminder-count" id="generalReminderCount" aria-live="polite"></span></div>
+  <form class="reminder-form" id="generalReminderForm" autocomplete="off"><input id="generalReminderInput" type="text" required maxlength="200" placeholder="Add a reminder…" aria-label="New general reminders"><button type="submit" class="primary">+ Add</button></form>
+  <div class="reminder-list" id="generalReminderList"></div>
+  <div class="reminder-footer"><button class="outline" type="button" id="generalReminderClear" hidden>Clear completed</button><button class="outline reminder-undo" type="button" id="generalReminderUndo" hidden>Undo clear</button></div>
+</section>
+</div>
+<section class="reminder-backup"><span id="reminderSave" aria-live="polite">Reminders are saved on this device only.</span><div><button class="outline" id="reminderExport">Export reminders</button><button class="outline" id="reminderImport">Import</button><input id="reminderFile" type="file" accept=".json,application/json" hidden></div></section>
+</main>
+<dialog id="reminderDialog"><form id="reminderEditForm" method="dialog"><div class="modal-head"><div><h2>Edit reminder</h2></div><button type="button" class="cross" id="reminderClose" aria-label="Close">×</button></div><label>Task<input id="reminderEditText" type="text" required maxlength="200"></label><label>Phase<select id="reminderEditStage"><option value="starting">Starting task</option><option value="review">Under review</option><option value="complete">Complete</option></select></label><label>List<select id="reminderEditKind"><option value="daily">Daily tasks</option><option value="monthly">Monthly tasks</option><option value="general">General reminders</option></select></label><div class="modal-actions"><button type="button" id="reminderDelete" class="delete">Delete</button><button type="submit" class="primary">Save</button></div></form></dialog>
+
+<dialog id="moneyDialog"><form id="moneyForm" method="dialog">
+  <div class="modal-head"><div><h2 id="moneyDialogTitle">Add expense</h2><p id="moneyDialogSubtitle" class="muted"></p></div><button type="button" class="cross" id="moneyClose" aria-label="Close">×</button></div>
+  <label>Description<input id="moneyName" maxlength="100" required placeholder="e.g. Studio rent"></label>
+  <label>Amount (€)<input id="moneyAmount" type="number" step="0.01" min="0.01" max="9999999.99" inputmode="decimal" required placeholder="0.00"></label>
+  <label id="moneyDateLabel">Date<input id="moneyDate" type="date" required></label>
+  <p id="moneyError" role="alert"></p>
+  <div class="modal-actions"><button type="button" class="delete" id="moneyDelete" hidden>Delete</button><button type="submit" class="primary">Save</button></div>
+</form></dialog>
+
+<dialog id="fitnessGoalsDialog"><form id="fitnessGoalsForm" method="dialog"><div class="modal-head"><div><h2>Daily goals</h2><p class="muted">Enter targets you have chosen for yourself, or leave any field blank.</p></div><button type="button" class="cross" id="closeFitnessGoals" aria-label="Close">×</button></div>
+<label>Energy (kcal)<input id="goalEnergy" type="number" min="1" step="1" inputmode="numeric" placeholder="Optional"></label>
+<div class="fitness-input-grid"><label>Protein (g)<input id="goalProtein" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="Optional"></label><label>Carbohydrates (g)<input id="goalCarbs" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="Optional"></label><label>Fat (g)<input id="goalFat" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="Optional"></label></div>
+<p class="hint">Your goals apply across the diary until you change them. Weekblocks does not calculate a dietary target for you.</p><div class="modal-actions"><button type="submit" class="primary">Save goals</button></div></form></dialog>
+<dialog id="foodDialog"><form id="foodForm" method="dialog"><div class="modal-head"><div><h2 id="foodModalTitle">Log food</h2><p class="muted" id="foodModalDate"></p></div><button type="button" class="cross" id="closeFood" aria-label="Close">×</button></div>
+<label>Food or meal<input id="foodName" required maxlength="100" placeholder="e.g. Lunch"></label>
+<label>Meal<select id="foodMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Other</option></select></label>
+<section class="label-scanner"><div class="label-scan-top"><div><strong>Scan a nutrition label</strong><p class="hint">English or Italian packaging</p></div><div class="scan-buttons"><button type="button" class="outline" id="labelCamera">Take photo</button><button type="button" class="outline" id="labelUpload">Upload</button></div></div><input id="labelCameraFile" type="file" accept="image/*" capture="environment" hidden><input id="labelUploadFile" type="file" accept="image/*" hidden><p id="labelScanStatus" class="hint" role="status" hidden></p>
+<div id="labelReview" hidden><img id="labelPreview" alt="Selected nutrition label" hidden><p class="hint">Check the detected values against the package. Choose the correct column and adjust the amount you ate.</p>
+<details><summary>Recognised text</summary><textarea id="labelText" rows="5" aria-label="Recognised label text"></textarea></details><div class="scan-reparse"><label>Label column<select id="labelColumn"><option value="0">First numeric column</option><option value="1">Second numeric column</option></select></label><button type="button" class="outline" id="labelReparse">Read values again</button></div>
+<div class="scan-values"><label>Calories (kcal)<input id="labelEnergy" type="number" step="any" min="0" inputmode="decimal"></label><label>Protein (g)<input id="labelProtein" type="number" step="any" min="0" inputmode="decimal"></label><label>Carbs (g)<input id="labelCarbs" type="number" step="any" min="0" inputmode="decimal"></label><label>Fat (g)<input id="labelFat" type="number" step="any" min="0" inputmode="decimal"></label></div>
+<label>Label is based on<select id="labelBasis"><option value="">Choose label basis</option><option value="100">100 g / 100 ml</option><option value="1">One serving</option></select></label><label><span id="labelAmountTitle">Amount eaten (g / ml)</span><input id="labelAmount" type="number" step="any" min="0.001" inputmode="decimal" placeholder="Amount eaten"></label>
+<button type="button" class="primary full" id="labelApply">Use verified values</button></div></section>
+<div class="fitness-input-grid"><label>Protein (g)<input id="foodProtein" type="number" min="0" step="0.1" inputmode="decimal" required></label><label>Carbohydrates (g)<input id="foodCarbs" type="number" min="0" step="0.1" inputmode="decimal" required></label><label>Fat (g)<input id="foodFat" type="number" min="0" step="0.1" inputmode="decimal" required></label></div>
+<label>Energy (kcal)<input id="foodEnergy" type="number" min="0" step="1" inputmode="numeric" placeholder="Leave blank to estimate from macros"></label><p class="hint" id="foodEstimate"></p>
+<label class="save-food-option"><input id="saveFoodOption" type="checkbox"> Save this food for later</label><div class="modal-actions"><button type="button" id="deleteFood" class="delete">Delete</button><button type="submit" class="primary">Save entry</button></div></form></dialog>
+
+<dialog id="savedFoodsDialog"><div class="modal-head"><div><h2>Saved foods &amp; meals</h2><p class="muted" id="savedFoodDate"></p></div><button type="button" class="cross" id="savedFoodsClose" aria-label="Close">×</button></div><p class="hint">Add a favourite food or a whole meal to the selected day. Existing logs are not changed.</p><div id="savedFoodsList"></div></dialog>
+<dialog id="saveMealDialog"><form id="saveMealForm" method="dialog"><div class="modal-head"><div><h2>Save this meal</h2><p class="muted" id="saveMealSummary"></p></div><button type="button" id="saveMealClose" class="cross" aria-label="Close">×</button></div><label>Name<input id="savedMealName" required maxlength="100" placeholder="e.g. Usual breakfast"></label><div class="modal-actions"><button type="submit" class="primary">Save meal</button></div></form></dialog>
+<dialog id="appSettingsDialog"><div class="modal-head"><div><h2>App &amp; backup</h2><p class="muted">Offline access, installation and your local data.</p></div><button type="button" class="cross" id="appSettingsClose" aria-label="Close">×</button></div>
+<section class="app-settings-section"><div class="app-status-head"><h3>Offline access</h3><span id="appOfflineStatus" class="app-offline-status" aria-live="polite">Checking…</span></div><p id="appOfflineMessage" class="hint">Open Weekblocks online once to download its offline files.</p><div class="app-setting-actions"><button class="outline" type="button" id="appCheckUpdate">Check for updates</button><button class="primary" type="button" id="appApplyUpdate" hidden>Update &amp; reload</button></div><p class="hint">Photo and PDF scanning need internet to download their recognition libraries. Manual tracking works offline.</p></section>
+<section class="app-settings-section"><div class="app-status-head"><h3>Install Weekblocks</h3></div><p id="appInstallHelp" class="hint">On iPhone, open in Safari, tap Share, then Add to Home Screen. Enable Open as Web App if offered.</p><button class="primary full" type="button" id="appInstallBtn" hidden>Install app</button></section>
+<section class="app-settings-section"><h3>All-in-one backup</h3><p class="hint">Calendar, meals, workouts, expenses, reminders and body composition. The backup contains private information, so keep it somewhere safe. Devices do not automatically synchronise.</p><div class="app-setting-actions"><button class="primary" type="button" id="appExportAll">Export everything</button><button class="outline" type="button" id="appImportAll">Choose backup</button><input id="appBackupFile" type="file" accept=".json,application/json" hidden></div><div id="appRestoreReview" class="app-restore-review" hidden><strong>Restore this backup?</strong><p id="appRestoreSummary" class="hint"></p><p class="hint">This replaces the saved data in all six sections on this device. Export your current data first if you need to keep it.</p><div class="app-setting-actions"><button class="outline" type="button" id="appRestoreCancel">Cancel</button><button class="primary" type="button" id="appRestoreConfirm">Restore &amp; reload</button></div></div><p id="appBackupStatus" class="hint" role="status"></p></section></dialog>
+<dialog id="timezoneDialog"><form id="timezoneForm" method="dialog"><div class="modal-head"><div><h2>Calendar timezone</h2><p class="muted">Choose the timezone for your weekly routine. Block times stay at the same local clock hours.</p></div><button type="button" class="cross" id="timezoneClose" aria-label="Close">×</button></div><label>Timezone<select id="timezoneSelect"></select></label><p class="hint" id="timezoneDevice"></p><p class="hint" id="timezonePreview"></p><div class="modal-actions"><button class="outline" type="button" id="timezoneUseDevice">Use device timezone</button><button class="primary" type="submit">Save timezone</button></div></form></dialog>
+<dialog id="bodyScanDialog"><form id="bodyScanForm" method="dialog"><div class="modal-head"><div><h2>Body composition scan</h2><p class="muted">Review measurements against the report before saving. Blank fields are not recorded.</p></div><button type="button" class="cross" id="bodyScanClose" aria-label="Close">×</button></div><p id="bodyScanStatus" class="hint" role="status" hidden></p><label>Scan date<input id="bodyScanInputDate" type="date" required></label><div class="body-field-grid" id="bodyFields"></div><details id="bodyTextDetails" hidden><summary>Extracted report text</summary><textarea id="bodyReportText" rows="6" aria-label="Extracted report text"></textarea><button type="button" class="outline" id="bodyParseAgain">Read measurements again</button></details><div class="modal-actions"><button type="button" class="outline" id="bodyChoosePdf">Choose PDF</button><button type="submit" class="primary">Save measurements</button></div></form></dialog>
+<dialog id="editor"><form id="editForm" method="dialog"><div class="modal-head"><div><div class="eyebrow">SCHEDULE BLOCK</div><h2 id="modalTitle">Add block</h2></div><button type="button" class="cross" id="closeModal" aria-label="Close">×</button></div><label>Activity<input id="eventTitle" required maxlength="80"></label><label>Category<select id="eventCategory"></select></label><label>Day<select id="eventDay"></select></label><div class="form-row"><label>Starts<input id="eventStart" type="time" step="1800" required min="07:00" max="22:30"></label><label>Ends<input id="eventEnd" type="time" step="1800" required min="07:30" max="23:00"></label></div><label>Notes <span class="muted">(optional)</span><textarea id="eventNotes" rows="2" maxlength="400"></textarea></label><p id="formError" role="alert"></p><div class="modal-actions"><button type="button" class="delete" id="deleteBlock">Delete</button><button type="button" class="outline" id="swapBlock">Swap</button><button type="button" class="outline" id="duplicateBlock">Duplicate</button><button type="submit" class="primary">Save block</button></div></form></dialog>
+<dialog id="swapDialog"><div class="modal-head"><div><h2>Swap blocks</h2><p class="muted" id="swapSummary"></p></div><button class="cross" id="closeSwap" aria-label="Close">×</button></div><label>Swap with<select id="swapTarget"></select></label><p class="hint">Only compatible blocks are shown. Both keep their original durations.</p><div class="modal-actions"><button class="primary" id="confirmSwap">Swap blocks</button></div></dialog>
+<dialog id="exportDialog"><div class="modal-head"><div><h2>Export your plan</h2><p class="muted">Keep a backup or add your week to your calendar.</p></div><button class="cross" id="closeExport" aria-label="Close">×</button></div><button class="primary full" id="downloadICS">Download this week (.ics)</button><button class="outline full" id="downloadJSON">Back up all weeks (.json)</button><button class="outline full" id="printWeek">Print this week</button></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="timezone.js"></script>
+<script src="app.js"></script>
+<script src="nutrition-scan.js"></script>
+<script src="fitness.js"></script>
+<script src="body-scan-seed.js"></script>
+<script src="body-scan.js"></script>
+<script src="workout.js"></script>
+<script src="expenses.js"></script>
+<script src="reminders.js"></script>
+<script src="pwa.js"></script>
+</body></html>
